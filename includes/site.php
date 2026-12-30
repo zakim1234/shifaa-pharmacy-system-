@@ -19,6 +19,87 @@ function site_contact(): array
     return array_filter(['fa-phone' => setting('phone'), 'fa-envelope' => setting('email'), 'fa-location-dot' => setting('address')]);
 }
 
+/**
+ * Splits a page's text into its introduction and its sections.
+ * "## Heading" starts a section, "- Title: text" is a card, "1. Title: text" is a step,
+ * "? Question" is followed by its answer, "! Text" is a highlighted banner. Other lines are paragraphs.
+ */
+function page_sections(string $body): array
+{
+    $parts = preg_split('/^##[ \t]+/m', str_replace("\r\n", "\n", $body));
+    return ['lead' => trim(array_shift($parts)), 'sections' => $parts];
+}
+
+/** The first icon whose words appear in the title of a card. */
+const CARD_ICONS = [
+    'prescription' => 'fa-prescription', 'report|receipt' => 'fa-receipt', 'expir|safe' => 'fa-calendar-check', 'mobile|payment|your phone' => 'fa-mobile-screen',
+    'medical equipment' => 'fa-stethoscope', 'tablet|capsule' => 'fa-tablets', 'syrup' => 'fa-bottle-droplet', 'antibiotic|infection' => 'fa-bacteria', 'injection' => 'fa-syringe', 'vitamin' => 'fa-lemon',
+    'price' => 'fa-tags', 'urine|stool' => 'fa-vial', 'blood' => 'fa-droplet', 'sugar|cholesterol|heart' => 'fa-heart-pulse', 'kidney|hormone' => 'fa-microscope', 'laborator|test' => 'fa-flask-vial',
+    'mission' => 'fa-bullseye', 'vision' => 'fa-eye', 'slogan|quality' => 'fa-award', 'supplier|deliver' => 'fa-truck-medical', 'checked|verified' => 'fa-user-check', 'privacy|private' => 'fa-lock',
+    'staff|doctor' => 'fa-user-doctor', 'honest|answer' => 'fa-comments', 'patient' => 'fa-id-card', 'hour|time|open' => 'fa-clock', 'phone|call' => 'fa-phone', 'address|location' => 'fa-location-dot', 'medicine' => 'fa-pills',
+];
+function card_icon(string $title): string
+{
+    foreach (CARD_ICONS as $words => $icon) {
+        if (preg_match("/$words/i", $title)) {
+            return $icon;
+        }
+    }
+    return 'fa-circle-check';
+}
+
+/** Shows one section of a page. Everything typed by the user is escaped. */
+function show_section(string $section): void
+{
+    [$heading, $text] = explode("\n", $section, 2) + [1 => ''];
+    $groups = [];
+    foreach (explode("\n", $text) as $line) {
+        $line = trim($line);
+        $last = array_key_last($groups);
+        if ($line === '') {
+            continue;
+        }
+        if (preg_match('/^(-|\d+\.|\?|!)\s+(.+)$/', $line, $m)) {
+            $type = ctype_digit($m[1][0]) ? 'steps' : ['-' => 'cards', '?' => 'questions', '!' => 'banner'][$m[1]];
+            [$title, $body] = $type === 'cards' || $type === 'steps' ? array_map('trim', explode(':', $m[2], 2) + [1 => '']) : [$m[2], ''];
+            if ($last === null || $groups[$last]['type'] !== $type) {
+                $groups[] = ['type' => $type, 'items' => []];
+                $last = array_key_last($groups);
+            }
+            $groups[$last]['items'][] = [$title, $body];
+        } elseif ($last !== null && $groups[$last]['type'] === 'questions') {
+            $item = array_key_last($groups[$last]['items']);
+            $groups[$last]['items'][$item][1] = trim($groups[$last]['items'][$item][1] . "\n" . $line);
+        } else {
+            $groups[] = ['type' => 'text', 'items' => [[$line, '']]];
+        }
+    }
+    $banners = array_filter($groups, fn($g) => $g['type'] === 'banner');
+    echo '<section class="site-section"><h2>', e(trim($heading)), '</h2>';
+    foreach (array_diff_key($groups, $banners) as $group) {
+        if ($group['type'] === 'text') {
+            echo '<p>', e($group['items'][0][0]), '</p>';
+            continue;
+        }
+        $tag = $group['type'] === 'steps' ? 'ol' : 'div';
+        echo "<$tag class=\"site-{$group['type']}\">";
+        foreach ($group['items'] as [$title, $body]) {
+            echo match ($group['type']) {
+                'cards' => '<div><i class="fa-solid ' . card_icon($title) . '"></i><h3>' . e($title) . '</h3><p>' . e($body) . '</p></div>',
+                'steps' => '<li><h3>' . e($title) . '</h3><p>' . e($body) . '</p></li>',
+                'questions' => '<details><summary>' . e($title) . '<i class="fa-solid fa-chevron-down"></i></summary><p>' . nl2br(e($body)) . '</p></details>',
+            };
+        }
+        echo "</$tag>";
+    }
+    echo '</section>';
+    foreach ($banners as $group) {
+        foreach ($group['items'] as [$title]) {
+            echo '<aside class="site-banner"><p>', e($title), '</p><a class="site-btn" href="index.php#medicines"><i class="fa-solid fa-pills"></i> Browse medicines</a></aside>';
+        }
+    }
+}
+
 function site_header(string $title, string $active = ''): void
 {
     $categories = rows('SELECT c.id, c.name, COUNT(m.id) AS medicines FROM categories c JOIN medicines m ON m.category_id=c.id AND m.deleted_at IS NULL GROUP BY c.id, c.name ORDER BY c.name');

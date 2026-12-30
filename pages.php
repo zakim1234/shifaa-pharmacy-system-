@@ -48,7 +48,7 @@ layout_header('Website Pages', 'pages', 'The pages and menu that public visitors
   <?php endforeach ?></tbody></table></div></div>
 <?php
 form_modal('pageModal', 'Add page', 'save', field('title', 'Title', 'required maxlength="80"', 'text', '', 'col-md-8') . field('sort_order', 'Menu position', 'required min="0" max="999"', 'number', '', 'col-md-4')
-    . field('body', 'Content', 'required maxlength="10000"', 'textarea', '', 'col-12')
+    . field('body', 'Content', 'required maxlength="10000"', 'textarea', '', 'col-12', 'Start a line with: ## for a heading, - for a card (- Title: text), 1. for a step (1. Title: text), ? for a question with its answer on the next line, ! for a red banner.')
     . '<div class="col-12"><label class="form-check"><input class="form-check-input" type="checkbox" name="show_medicines" value="1"><span>Show the medicines list on this page</span></label>'
     . '<label class="form-check"><input class="form-check-input" type="checkbox" name="is_published" value="1"><span>Published</span></label></div>', 'Save page', 'modal-lg');
 layout_footer();

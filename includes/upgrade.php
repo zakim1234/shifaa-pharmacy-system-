@@ -2,14 +2,14 @@
 declare(strict_types=1);
 
 /** Brings a database created by an earlier version up to date. Each step runs once. */
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
-/** First content of the public website: slug, title, body, whether the medicines are listed. */
-const DEFAULT_PAGES = [
-    ['home', 'Home', "Welcome to our pharmacy. Browse the medicines we stock, see their prices and check what is available today.", 1],
-    ['services', 'Services', "Medicines: tablets, capsules, syrups, injections, vitamins and medical equipment.\n\nLaboratory: tests are registered, checked by our staff and given to you as a printed report.", 0],
-    ['about', 'About us', "We are a pharmacy with its own laboratory. Our staff follow the stock and expiration date of every medicine, so what you buy is safe to use.", 0],
-    ['contact', 'Contact', "Visit us at the pharmacy, or use the contact details shown on this website.", 0],
+/** The short texts of version 3. Pages that still have them receive the full content. */
+const SHORT_PAGES = [
+    'home' => "Welcome to our pharmacy. Browse the medicines we stock, see their prices and check what is available today.",
+    'services' => "Medicines: tablets, capsules, syrups, injections, vitamins and medical equipment.\n\nLaboratory: tests are registered, checked by our staff and given to you as a printed report.",
+    'about' => "We are a pharmacy with its own laboratory. Our staff follow the stock and expiration date of every medicine, so what you buy is safe to use.",
+    'contact' => "Visit us at the pharmacy, or use the contact details shown on this website.",
 ];
 
 function upgrade_schema(): void
@@ -45,8 +45,13 @@ function upgrade_schema(): void
         is_published TINYINT(1) NOT NULL DEFAULT 1,
         sort_order INT UNSIGNED NOT NULL DEFAULT 0
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-    foreach (DEFAULT_PAGES as $i => $page) {
+    $pages = require __DIR__ . '/default_pages.php';
+    foreach ($pages as $i => $page) {
         q('INSERT IGNORE INTO site_pages (slug, title, body, show_medicines, sort_order) VALUES (?,?,?,?,?)', [...$page, $i + 1]);
+    }
+    // 4: full website content; a page somebody has edited is left alone
+    foreach ($pages as [$slug, , $body]) {
+        q('UPDATE site_pages SET body=? WHERE slug=? AND body=?', [$body, $slug, SHORT_PAGES[$slug]]);
     }
     save_setting('schema_version', (string) SCHEMA_VERSION);
 }

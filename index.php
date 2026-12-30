@@ -26,21 +26,32 @@ if ($page['show_medicines']) {
     $list = paged('m.id, m.name, m.description, m.selling_price, m.image, c.name AS category, ' . STOCK_COLS, 'medicines m LEFT JOIN categories c ON c.id=m.category_id ' . STOCK_JOIN, $where, 'm.name', 12);
 }
 
+$content = page_sections($page['body']);
+$landing = $slug === 'home' && !$category && $search === '' && get_int('page') < 2;
+
 site_header($page['title'], $page['slug']);
 ?>
-<?php if ($slug === 'home' && !$category && $search === '' && get_int('page') < 2): ?>
+<?php if ($landing): ?>
 <section class="site-hero">
-  <div><h1><?= e(setting('slogan') ?: setting('pharmacy_name')) ?></h1><p><?= nl2br(e($page['body'])) ?></p>
+  <div><h1><?= e(setting('slogan') ?: setting('pharmacy_name')) ?></h1><p><?= nl2br(e($content['lead'])) ?></p>
     <a class="site-btn" href="#medicines"><i class="fa-solid fa-pills"></i> Browse medicines</a></div>
   <div class="site-hero-art" aria-hidden="true"><i class="fa-solid fa-prescription-bottle-medical"></i><i class="fa-solid fa-capsules"></i><i class="fa-solid fa-tablets"></i><i class="fa-solid fa-heart-pulse"></i></div>
 </section>
 <div class="site-links">
   <?php foreach (site_pages() as $other): if ($other['slug'] === 'home') { continue; } ?>
-  <a href="<?= e(page_url($other['slug'])) ?>"><i class="fa-solid <?= page_icon($other['slug']) ?>"></i><span><strong><?= e($other['title']) ?></strong><small><?= e(mb_strimwidth($other['body'], 0, 80, '…')) ?></small></span></a>
+  <a href="<?= e(page_url($other['slug'])) ?>"><i class="fa-solid <?= page_icon($other['slug']) ?>"></i><span><strong><?= e($other['title']) ?></strong><small><?= e(mb_strimwidth(preg_split('/(?<=[.!?])\s+/', page_sections($other['body'])['lead'])[0], 0, 130, '…')) ?></small></span></a>
   <?php endforeach ?>
 </div>
+<?php if ($content['sections']) { show_section(array_shift($content['sections'])); } ?>
 <?php elseif ($slug !== 'home'): ?>
-<article class="card site-page"><header><i class="fa-solid <?= page_icon($slug) ?>"></i><h1><?= e($page['title']) ?></h1></header><p><?= nl2br(e($page['body'])) ?></p></article>
+<header class="site-hero site-title"><i class="fa-solid <?= page_icon($slug) ?>"></i><div><h1><?= e($page['title']) ?></h1><p><?= nl2br(e($content['lead'])) ?></p></div></header>
+<?php if ($slug === 'contact' && site_contact()): ?>
+<div class="site-links">
+  <?php foreach (site_contact() as $icon => $text): ?><div><i class="fa-solid <?= $icon ?>"></i><span><strong><?= ['fa-phone' => 'Phone', 'fa-envelope' => 'Email', 'fa-location-dot' => 'Address'][$icon] ?></strong><small><?= e($text) ?></small></span></div><?php endforeach ?>
+</div>
+<?php elseif ($slug === 'contact' && !empty(current_user()['is_admin'])): ?>
+<div class="alert alert-warning">Visitors cannot see a phone number, email or address yet. <a href="settings.php">Add them in Settings</a>. Only administrators see this message.</div>
+<?php endif ?>
 <?php endif ?>
 <?php if ($page['show_medicines']): ?>
 <section class="card" id="medicines">
@@ -60,4 +71,7 @@ site_header($page['title'], $page['slug']);
   <?php pager($list) ?>
 </section>
 <?php endif;
+if ($landing || $slug !== 'home') {
+    array_map(show_section(...), $content['sections']);
+}
 site_footer();
