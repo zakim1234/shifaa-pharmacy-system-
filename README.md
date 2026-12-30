@@ -14,6 +14,7 @@ A website and control panel for a pharmacy with its own laboratory. Visitors rea
 | Farhia Abdi Hassan | C1230648 | Member |
 | Fardowsa Hersi Abdi | C1230213 | Member |
 | Zakariye Mohamed Elmi | C1231155 | Member |
+| Fatima Nur Ibrahim | C1230783 | Member |
 
 ## Requirements covered
 
