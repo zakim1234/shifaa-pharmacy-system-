@@ -5,7 +5,7 @@ declare(strict_types=1);
 const PAYMENT_METHOD = 'Mobile Money';
 
 /** Medicines as the till needs them; only stock that has not expired counts. */
-function pos_items(string $where, array $params, int $limit = 24): array
+function pos_items(string $where, array $params, int $limit = 100): array
 {
     $list = rows('SELECT m.id, m.name, m.generic_name, m.code, m.barcode, m.selling_price, m.image, c.name AS category, ' . STOCK_COLS
         . ' FROM medicines m LEFT JOIN categories c ON c.id=m.category_id ' . STOCK_JOIN . " WHERE m.deleted_at IS NULL AND ($where) ORDER BY COALESCE(st.sellable_qty,0)=0, m.name LIMIT $limit", $params);

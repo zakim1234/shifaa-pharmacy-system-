@@ -7,7 +7,7 @@ const PICTURE_TYPES = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYP
 /** Shown when a medicine has no picture of its own. */
 const CATEGORY_ICONS = [
     'Tablets' => 'fa-tablets', 'Capsules' => 'fa-capsules', 'Syrups' => 'fa-bottle-droplet', 'Injections' => 'fa-syringe',
-    'Antibiotics' => 'fa-bacteria', 'Vitamins' => 'fa-lemon', 'Medical Equipment' => 'fa-stethoscope',
+    'Antibiotics' => 'fa-bacteria', 'Vitamins' => 'fa-lemon', 'Minerals' => 'fa-gem', 'Medical Equipment' => 'fa-stethoscope',
 ];
 
 /** Stores an uploaded picture and returns its file name, or null when none was sent. */
