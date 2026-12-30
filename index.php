@@ -5,7 +5,7 @@ require __DIR__ . '/includes/site.php';
 
 $search = get_str('q');
 $category = get_int('category');
-$slug = get_str('page') ?: 'home';
+$slug = get_str('view') ?: 'home';
 $page = row('SELECT * FROM site_pages WHERE slug=? AND is_published=1', [$slug]);
 if (!$page) {
     http_response_code(404);
@@ -28,17 +28,32 @@ if ($page['show_medicines']) {
 
 site_header($page['title'], $page['slug']);
 ?>
-<article class="card card-pad site-page"><h1><?= e($page['title']) ?></h1><p><?= nl2br(e($page['body'])) ?></p></article>
+<?php if ($slug === 'home' && !$category && $search === '' && get_int('page') < 2): ?>
+<section class="site-hero">
+  <div><h1><?= e(setting('slogan') ?: setting('pharmacy_name')) ?></h1><p><?= nl2br(e($page['body'])) ?></p>
+    <a class="site-btn" href="#medicines"><i class="fa-solid fa-pills"></i> Browse medicines</a></div>
+  <div class="site-hero-art" aria-hidden="true"><i class="fa-solid fa-prescription-bottle-medical"></i><i class="fa-solid fa-capsules"></i><i class="fa-solid fa-tablets"></i><i class="fa-solid fa-heart-pulse"></i></div>
+</section>
+<div class="site-links">
+  <?php foreach (site_pages() as $other): if ($other['slug'] === 'home') { continue; } ?>
+  <a href="<?= e(page_url($other['slug'])) ?>"><i class="fa-solid <?= page_icon($other['slug']) ?>"></i><span><strong><?= e($other['title']) ?></strong><small><?= e(mb_strimwidth($other['body'], 0, 80, '…')) ?></small></span></a>
+  <?php endforeach ?>
+</div>
+<?php elseif ($slug !== 'home'): ?>
+<article class="card site-page"><header><i class="fa-solid <?= page_icon($slug) ?>"></i><h1><?= e($page['title']) ?></h1></header><p><?= nl2br(e($page['body'])) ?></p></article>
+<?php endif ?>
 <?php if ($page['show_medicines']): ?>
-<section class="card">
+<section class="card" id="medicines">
   <div class="card-head"><h2><?= $category ? e(val('SELECT name FROM categories WHERE id=?', [$category]) ?: 'Medicines') : 'Our medicines' ?></h2></div>
-  <form class="filters"><input type="hidden" name="page" value="<?= e($slug) ?>"><?php if ($category): ?><input type="hidden" name="category" value="<?= $category ?>"><?php endif ?><input class="form-control" type="search" name="q" maxlength="100" value="<?= e($search) ?>" placeholder="Search medicines" aria-label="Search medicines"><button class="btn btn-light">Search</button></form>
+  <form class="filters"><?php if ($slug !== 'home'): ?><input type="hidden" name="view" value="<?= e($slug) ?>"><?php endif ?><?php if ($category): ?><input type="hidden" name="category" value="<?= $category ?>"><?php endif ?><input class="form-control" type="search" name="q" maxlength="100" value="<?= e($search) ?>" placeholder="Search medicines" aria-label="Search medicines"><button class="btn btn-light">Search</button></form>
   <div class="site-medicines">
     <?php foreach ($list['rows'] as $m): ?>
-    <div class="site-medicine"><?= medicine_picture($m['image'], $m['category'], 'large') ?>
-      <strong><?= e($m['name']) ?></strong><small><?= e($m['category'] ?? '') ?></small>
-      <?php if ($m['description']): ?><p><?= e(mb_strimwidth($m['description'], 0, 120, '…')) ?></p><?php endif ?>
-      <div><b><?= e(money($m['selling_price'])) ?></b><?= $m['sellable_qty'] > 0 ? badge('Available', 'green') : badge('Out of stock', 'gray') ?></div></div>
+    <article class="site-medicine">
+      <div class="site-medicine-top"><?= medicine_picture($m['image'], $m['category']) ?><?= $m['sellable_qty'] > 0 ? badge('Available', 'green', 'fa-circle-check') : badge('Out of stock', 'gray') ?></div>
+      <div class="site-medicine-info"><small><?= e($m['category'] ?? '') ?></small><h3><?= e($m['name']) ?></h3>
+        <?php if ($m['description']): ?><p><?= e(mb_strimwidth($m['description'], 0, 120, '…')) ?></p><?php endif ?>
+        <b><?= e(money($m['selling_price'])) ?></b></div>
+    </article>
     <?php endforeach ?>
     <?= $list['rows'] ? '' : '<p class="empty-cell">No medicines to show.</p>' ?>
   </div>

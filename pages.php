@@ -43,7 +43,7 @@ layout_header('Website Pages', 'pages', 'The pages and menu that public visitors
 <div class="card"><div class="table-responsive"><table class="table">
   <thead><tr><th>Page</th><th>Content</th><th class="num">Menu position</th><th>Medicines list</th><th>Status</th><th></th></tr></thead><tbody>
   <?php foreach ($list as $r): ?>
-  <tr><td><strong><?= e($r['title']) ?></strong><small>index.php?page=<?= e($r['slug']) ?></small></td><td><?= e(mb_strimwidth($r['body'], 0, 90, '…')) ?></td><td class="num"><?= (int) $r['sort_order'] ?></td><td><?= $r['show_medicines'] ? 'Shown' : '—' ?></td><td><?= $r['is_published'] ? badge('Published', 'green') : badge('Hidden', 'gray') ?></td>
+  <tr><td><strong><?= e($r['title']) ?></strong><small>index.php?view=<?= e($r['slug']) ?></small></td><td><?= e(mb_strimwidth($r['body'], 0, 90, '…')) ?></td><td class="num"><?= (int) $r['sort_order'] ?></td><td><?= $r['show_medicines'] ? 'Shown' : '—' ?></td><td><?= $r['is_published'] ? badge('Published', 'green') : badge('Hidden', 'gray') ?></td>
     <td class="row-actions"><?= modal_button('pageModal', 'Edit', 'fa-pen', array_diff_key($r, ['slug' => 1]), 'btn-row', 'Edit page', true) ?><?= $r['slug'] === 'home' ? '' : action_button('delete', (int) $r['id'], 'Delete', 'fa-trash', "Delete the page {$r['title']}?") ?></td></tr>
   <?php endforeach ?></tbody></table></div></div>
 <?php
