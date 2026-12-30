@@ -6,11 +6,14 @@ Group project for **Web Application Development - PHP & MySQL**, class CA23s, Fa
 
 A website and control panel for a pharmacy with its own laboratory. Visitors read the public website and browse the medicines. Staff sign in to a dashboard to manage medicines, categories, suppliers, stock, sales, patients, laboratory tests, staff accounts and the pages of the website itself. All content is read from a MySQL database.
 
-## Group members
+## Group 10 members
 
-| Name | Student ID |
-|---|---|
-| _write name_ | _write ID_ |
+| Name | Student ID | Role |
+|---|---|---|
+| Falis Ibrahim Yusuf | C1231158 | Group leader |
+| Farhia Abdi Hassan | C1230648 | Member |
+| Fardowsa Hersi Abdi | C1230213 | Member |
+| Zakariye Mohamed Elmi | C1231155 | Member |
 
 ## Requirements covered
 
