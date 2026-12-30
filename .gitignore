@@ -1,0 +1,12 @@
+# Loose database exports. The shared copy is database/shifaa_pharmacy.sql.
+*.sql
+*.sql.gz
+*.sql.zip
+!database/schema.sql
+!database/shifaa_pharmacy.sql
+
+*.log
+*.bak
+.env*
+.vscode/
+.claude/

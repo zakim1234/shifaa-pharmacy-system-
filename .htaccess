@@ -1,0 +1,12 @@
+Options -Indexes
+DirectoryIndex index.php
+<FilesMatch "(^\.|\.(sql|md|log|ini|bak)$)">
+    Require all denied
+</FilesMatch>
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType font/woff2 "access plus 1 month"
+</IfModule>
+
+# The Git folder is never served.
+RedirectMatch 404 "/\.git"

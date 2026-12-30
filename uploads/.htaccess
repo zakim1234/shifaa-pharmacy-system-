@@ -1,0 +1,6 @@
+# Pictures only: nothing else in here is ever served.
+Options -Indexes -ExecCGI
+Require all denied
+<FilesMatch "^[0-9a-f]{32}\.(jpg|png|webp)$">
+    Require all granted
+</FilesMatch>
